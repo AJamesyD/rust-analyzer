@@ -161,6 +161,9 @@ impl FamousDefs<'_, '_> {
     pub fn alloc_string_ToString(&self) -> Option<Trait> {
         self.find_trait("alloc:string:ToString")
     }
+    pub fn alloc_borrow_ToOwned(&self) -> Option<Trait> {
+        self.find_trait("alloc:borrow:ToOwned")
+    }
     pub fn builtin_crates(&self) -> impl Iterator<Item = Crate> {
         IntoIterator::into_iter([
             self.std(),

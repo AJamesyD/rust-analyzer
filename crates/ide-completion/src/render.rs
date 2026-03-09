@@ -1094,8 +1094,8 @@ fn func(input: Struct) { }
                 st Struct Struct [type]
                 ex Struct  [type]
                 lc self &Struct [local]
-                fn func(…) fn(Struct) []
                 me self.test() fn(&self) []
+                fn func(…) fn(Struct) []
             "#]],
         );
     }
@@ -1169,6 +1169,7 @@ fn main() { Foo::Fo$0 }
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                         trigger_call_info: true,
                     },
@@ -1219,6 +1220,7 @@ fn main() { Foo::Fo$0 }
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                         trigger_call_info: true,
                     },
@@ -1362,6 +1364,7 @@ fn main() { Foo::Fo$0 }
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                         trigger_call_info: true,
                     },
@@ -1445,6 +1448,7 @@ fn main() { let _: m::Spam = S$0 }
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                         trigger_call_info: true,
                     },
@@ -1481,6 +1485,7 @@ fn main() { let _: m::Spam = S$0 }
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                         trigger_call_info: true,
                     },
@@ -1571,6 +1576,7 @@ fn foo() { A { the$0 } }
                             postfix_match: None,
                             function: None,
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                     },
                 ]
@@ -1630,6 +1636,7 @@ impl S {
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: true,
                         },
                     },
                     CompletionItem {
@@ -1721,6 +1728,7 @@ use self::E::*;
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                         trigger_call_info: true,
                     },
@@ -1791,6 +1799,7 @@ fn foo(s: S) { s.$0 }
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: true,
                         },
                     },
                 ]
@@ -2003,6 +2012,7 @@ fn f() -> i32 {
                             postfix_match: None,
                             function: None,
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                     },
                 ]
@@ -2817,6 +2827,7 @@ fn foo(f: Foo) { let _: &u32 = f.b$0 }
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: true,
                         },
                         ref_match: "&@107",
                     },
@@ -2904,6 +2915,7 @@ fn foo() {
                             postfix_match: None,
                             function: None,
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                     },
                 ]
@@ -2962,6 +2974,7 @@ fn main() {
                                 },
                             ),
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                         ref_match: "&@92",
                     },
@@ -3373,6 +3386,7 @@ fn main() {
                                 CompletionRelevanceTraitInfo {
                                     notable_trait: true,
                                     is_op_method: false,
+                                    is_common_trait_method: false,
                                 },
                             ),
                             is_name_already_imported: false,
@@ -3381,6 +3395,7 @@ fn main() {
                             postfix_match: None,
                             function: None,
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                     },
                     CompletionItem {
@@ -3407,6 +3422,7 @@ fn main() {
                                 CompletionRelevanceTraitInfo {
                                     notable_trait: true,
                                     is_op_method: false,
+                                    is_common_trait_method: false,
                                 },
                             ),
                             is_name_already_imported: false,
@@ -3415,6 +3431,7 @@ fn main() {
                             postfix_match: None,
                             function: None,
                             is_skipping_completion: false,
+                            is_inherent_method: false,
                         },
                     },
                 ]

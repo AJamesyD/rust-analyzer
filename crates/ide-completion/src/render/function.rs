@@ -84,6 +84,7 @@ fn render(
             CompletionRelevanceTraitInfo {
                 notable_trait: completion.is_doc_notable_trait(trait_),
                 is_op_method: completion.is_ops_trait(trait_),
+                is_common_trait_method: completion.is_common_trait(trait_),
             }
         });
 
@@ -124,6 +125,8 @@ fn render(
         function,
         trait_: trait_info,
         is_skipping_completion: matches!(func_kind, FuncKind::Method(_, Some(_))),
+        is_inherent_method: trait_info.is_none()
+            && matches!(func_kind, FuncKind::Method(..)),
         ..ctx.completion_relevance()
     });
 

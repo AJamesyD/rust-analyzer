@@ -597,6 +597,31 @@ impl CompletionContext<'_> {
         }
     }
 
+    /// Whether the given trait is a commonly used trait whose methods tend to
+    /// clutter dot-completion (e.g. Clone, Copy, Default, Display).
+    pub(crate) fn is_common_trait(&self, trait_: hir::Trait) -> bool {
+        // Traits available as lang items.
+        if let Some(lang) = trait_.attrs(self.db).lang(self.db) {
+            if COMMON_TRAIT_LANG.contains(&lang) {
+                return true;
+            }
+        }
+        // Traits only reachable through famous_defs (no lang item).
+        let fd = self.famous_defs();
+        [
+            fd.core_default_Default(),
+            fd.core_convert_From(),
+            fd.core_convert_Into(),
+            fd.core_convert_AsRef(),
+            fd.core_convert_AsMut(),
+            fd.core_fmt_Display(),
+            fd.alloc_borrow_ToOwned(),
+        ]
+        .into_iter()
+        .flatten()
+        .any(|t| t == trait_)
+    }
+
     /// Whether the given trait has `#[doc(notable_trait)]`
     pub(crate) fn is_doc_notable_trait(&self, trait_: hir::Trait) -> bool {
         trait_.attrs(self.db).is_doc_notable_trait()
@@ -900,3 +925,8 @@ const OP_TRAIT_LANG: &[hir::LangItem] = &[
     hir::LangItem::Shr,
     hir::LangItem::Sub,
 ];
+
+// Commonly used traits whose methods clutter dot-completion.
+// Only traits with a LangItem go here; the rest are checked via famous_defs
+// in is_common_trait().
+const COMMON_TRAIT_LANG: &[hir::LangItem] = &[hir::LangItem::Clone, hir::LangItem::Copy];

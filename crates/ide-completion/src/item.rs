@@ -184,6 +184,8 @@ pub struct CompletionRelevance {
     pub function: Option<CompletionRelevanceFn>,
     /// true when there is an `await.method()` or `iter().method()` completion.
     pub is_skipping_completion: bool,
+    /// Set for method completions of inherent methods (not from a trait impl).
+    pub is_inherent_method: bool,
 }
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub struct CompletionRelevanceTraitInfo {
@@ -191,6 +193,8 @@ pub struct CompletionRelevanceTraitInfo {
     pub notable_trait: bool,
     /// Set for method completions of the `core::ops` and `core::cmp` family.
     pub is_op_method: bool,
+    /// Set for methods from commonly used traits like Clone, Copy, Default, etc.
+    pub is_common_trait_method: bool,
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -275,6 +279,7 @@ impl CompletionRelevance {
             trait_,
             function,
             is_skipping_completion,
+            is_inherent_method,
         } = self;
 
         // only applicable for completions within use items
@@ -311,6 +316,21 @@ impl CompletionRelevance {
         // Keywords are generally less relevant than other completions.
         if matches!(kind, CompletionItemKind::Keyword) {
             score -= 5;
+        }
+
+        // Inherent methods are more likely what the user wants than trait methods.
+        if is_inherent_method {
+            score += 8;
+        }
+        // Fields are the most relevant in dot-completion.
+        if matches!(kind, CompletionItemKind::SymbolKind(SymbolKind::Field)) {
+            score += 10;
+        }
+        // Common trait methods (Clone, Copy, Default, etc.) are less relevant.
+        if let Some(ref trait_) = trait_ {
+            if trait_.is_common_trait_method && !trait_.notable_trait {
+                score -= 3;
+            }
         }
 
         // lower rank for items that need an import
@@ -751,6 +771,7 @@ mod tests {
                 trait_: Some(crate::item::CompletionRelevanceTraitInfo {
                     notable_trait: false,
                     is_op_method: true,
+                    is_common_trait_method: false,
                 }),
                 is_private_editable: true,
                 ..default
@@ -759,6 +780,7 @@ mod tests {
                 trait_: Some(crate::item::CompletionRelevanceTraitInfo {
                     notable_trait: false,
                     is_op_method: true,
+                    is_common_trait_method: false,
                 }),
                 ..default
             }],
