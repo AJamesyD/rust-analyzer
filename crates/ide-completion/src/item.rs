@@ -266,6 +266,21 @@ impl CompletionRelevance {
     /// in an absolute sense.
     const BASE_SCORE: u32 = u32::MAX / 2;
 
+    // Score deltas (from BASE_SCORE = u32::MAX / 2):
+    //
+    //   +100  postfix exact match
+    //    +20  exact name match
+    //    +18  exact type match
+    //    +15  direct constructor return
+    //    +10  field (dot-completion)
+    //    +10  builder return
+    //     +8  inherent method
+    //     +5  could-unify type match / constructor return
+    //     +1  local / non-private
+    //     -1  name already imported
+    //     -3  common trait method (Clone, Copy, Default, From, Into, ...)
+    //     -5  non-notable trait / op trait / keyword / requires import / non-exact postfix
+    //     -7  skipping completion (await, iter)
     pub fn score(self, kind: CompletionItemKind) -> u32 {
         let mut score = Self::BASE_SCORE;
         let CompletionRelevance {
@@ -335,7 +350,7 @@ impl CompletionRelevance {
 
         // lower rank for items that need an import
         if requires_import {
-            score -= 1;
+            score -= 5;
         }
         if exact_name_match {
             score += 20;
