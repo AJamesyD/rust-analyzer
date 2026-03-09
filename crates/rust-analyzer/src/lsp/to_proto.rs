@@ -258,7 +258,7 @@ pub(crate) fn completion_items(
         items.retain(|item| !item.deprecated);
     }
 
-    let max_relevance = items.iter().map(|it| it.relevance.score()).max().unwrap_or_default();
+    let max_relevance = items.iter().map(|it| it.relevance.score(it.kind)).max().unwrap_or_default();
     let mut res = Vec::with_capacity(items.len());
     let client_commands = config.client_commands();
     for item in items {
@@ -405,7 +405,7 @@ fn completion_item(
         lsp_item.label.push_str(label_detail.as_str());
     }
 
-    set_score(&mut lsp_item, max_relevance, item.relevance);
+    set_score(&mut lsp_item, max_relevance, item.relevance, item.kind);
 
     let imports = if config.completion(None, MiniCore::default()).enable_imports_on_the_fly
         && !item.import_to_add.is_empty()
@@ -452,7 +452,7 @@ fn completion_item(
             .additional_text_edits
             .get_or_insert_with(Default::default)
             .push(self::text_edit(line_index, indel));
-        set_score(&mut lsp_item_with_ref, max_relevance, relevance);
+        set_score(&mut lsp_item_with_ref, max_relevance, relevance, item.kind);
         acc.push(lsp_item_with_ref);
     };
 
@@ -463,13 +463,14 @@ fn completion_item(
         res: &mut lsp_types::CompletionItem,
         max_relevance: u32,
         relevance: CompletionRelevance,
+        kind: CompletionItemKind,
     ) {
-        if relevance.is_relevant() && relevance.score() == max_relevance {
+        if relevance.is_relevant(kind) && relevance.score(kind) == max_relevance {
             res.preselect = Some(true);
         }
         // The relevance needs to be inverted to come up with a sort score
         // because the client will sort ascending.
-        let sort_score = relevance.score() ^ 0xFF_FF_FF_FF;
+        let sort_score = relevance.score(kind) ^ 0xFF_FF_FF_FF;
         // Zero pad the string to ensure values can be properly sorted
         // by the client. Hex format is used because it is easier to
         // visually compare very large values, which the sort text

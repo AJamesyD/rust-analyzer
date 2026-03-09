@@ -731,7 +731,7 @@ mod tests {
     ) {
         let mut actual = get_all_items(TEST_CONFIG, ra_fixture, None);
         actual.retain(|it| kinds.contains(&it.kind));
-        actual.sort_by_key(|it| (cmp::Reverse(it.relevance.score()), it.label.primary.clone()));
+        actual.sort_by_key(|it| (cmp::Reverse(it.relevance.score(it.kind)), it.label.primary.clone()));
         check_relevance_(actual, expect);
     }
 
@@ -741,7 +741,7 @@ mod tests {
         actual.retain(|it| it.kind != CompletionItemKind::Snippet);
         actual.retain(|it| it.kind != CompletionItemKind::Keyword);
         actual.retain(|it| it.kind != CompletionItemKind::BuiltinType);
-        actual.sort_by_key(|it| (cmp::Reverse(it.relevance.score()), it.label.primary.clone()));
+        actual.sort_by_key(|it| (cmp::Reverse(it.relevance.score(it.kind)), it.label.primary.clone()));
         check_relevance_(actual, expect);
     }
 

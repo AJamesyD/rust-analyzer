@@ -262,7 +262,7 @@ impl CompletionRelevance {
     /// in an absolute sense.
     const BASE_SCORE: u32 = u32::MAX / 2;
 
-    pub fn score(self) -> u32 {
+    pub fn score(self, kind: CompletionItemKind) -> u32 {
         let mut score = Self::BASE_SCORE;
         let CompletionRelevance {
             exact_name_match,
@@ -306,6 +306,11 @@ impl CompletionRelevance {
         // Lower rank for completions that skip `await` and `iter()`.
         if is_skipping_completion {
             score -= 7;
+        }
+
+        // Keywords are generally less relevant than other completions.
+        if matches!(kind, CompletionItemKind::Keyword) {
+            score -= 5;
         }
 
         // lower rank for items that need an import
@@ -353,8 +358,8 @@ impl CompletionRelevance {
     /// Returns true when the score for this threshold is above
     /// some threshold such that we think it is especially likely
     /// to be relevant.
-    pub fn is_relevant(&self) -> bool {
-        self.score() > Self::BASE_SCORE
+    pub fn is_relevant(&self, kind: CompletionItemKind) -> bool {
+        self.score(kind) > Self::BASE_SCORE
     }
 }
 
@@ -693,8 +698,10 @@ mod tests {
     use test_utils::assert_eq_text;
 
     use super::{
-        CompletionRelevance, CompletionRelevancePostfixMatch, CompletionRelevanceTypeMatch,
+        CompletionItemKind, CompletionRelevance, CompletionRelevancePostfixMatch,
+        CompletionRelevanceTypeMatch,
     };
+    use ide_db::SymbolKind;
 
     /// Check that these are CompletionRelevance are sorted in ascending order
     /// by their relevance score.
@@ -711,7 +718,7 @@ mod tests {
         let actual_relevance_order = expected_relevance_order
             .into_iter()
             .flatten()
-            .map(|r| (r.score(), r))
+            .map(|r| (r.score(CompletionItemKind::SymbolKind(SymbolKind::Function)), r))
             .sorted_by_key(|(score, _r)| *score)
             .fold(
                 (u32::MIN, vec![vec![]]),
